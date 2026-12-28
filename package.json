@@ -1,0 +1,1 @@
+{"description":"Roadmap prioritization with RICE, WSJF, Kano, and MoSCoW scoring, capacity planning across quarters, scenario comparison, and sensitivity analysis.","engines":{"node":">=22"},"license":"MIT","name":"roadmaprank","scripts":{"demo":"node src/cli.ts demo","eval":"node src/cli.ts eval","test":"node --test"},"type":"module","version":"0.1.0"}
