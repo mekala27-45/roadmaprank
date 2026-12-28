@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>roadmaprank live demo</title>
+<style>
+  :root{--ink:#141b33;--muted:#55608a;--card:#ffffff;--line:#e3e7f5}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);background:#f4f6fd}
+  .hero{background:linear-gradient(120deg,#1e1b4b,#4338ca 45%,#0d9488 90%);color:#fff;padding:3rem 1.25rem 4.5rem;position:relative;overflow:hidden}
+  .hero::after{content:"";position:absolute;width:340px;height:340px;border-radius:50%;background:rgba(251,191,36,.35);filter:blur(70px);right:-80px;top:-120px}
+  .wrap{max-width:1020px;margin:0 auto;position:relative;z-index:1}
+  .hero h1{margin:0 0 .4rem;font-size:clamp(2rem,5vw,3.1rem);letter-spacing:-.02em}
+  .hero p{margin:0;max-width:620px;color:#dbe4ff;font-size:1.05rem;line-height:1.55}
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1rem;margin:-2.6rem auto 1.5rem;padding:0 1.25rem;max-width:1020px;position:relative;z-index:2}
+  .stat{background:var(--card);border-radius:16px;padding:1rem 1.1rem;box-shadow:0 12px 30px rgba(20,27,51,.12)}
+  .stat b{display:block;font-size:1.7rem}
+  .stat span{color:var(--muted);font-size:.85rem}
+  main{max-width:1020px;margin:0 auto;padding:0 1.25rem 3rem}
+  h2{margin:2rem 0 .8rem;font-size:1.3rem}
+  .scenarios{display:flex;flex-wrap:wrap;gap:.5rem;margin-bottom:1rem}
+  .scenarios button{border:2px solid #c7cdf0;background:#fff;color:var(--ink);border-radius:999px;padding:.45rem 1rem;font:inherit;font-weight:600;cursor:pointer}
+  .scenarios button[aria-pressed="true"]{background:#4338ca;border-color:#4338ca;color:#fff}
+  button:focus-visible,a:focus-visible{outline:3px solid #f59e0b;outline-offset:2px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:1rem}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:1rem 1.1rem;box-shadow:0 4px 14px rgba(20,27,51,.05)}
+  .card.out{opacity:.62}
+  .rank{display:inline-block;background:#eef2ff;color:#3730a3;font-weight:700;border-radius:8px;padding:.1rem .5rem;font-size:.85rem}
+  .card h3{display:inline;margin:0 0 0 .4rem;font-size:1.02rem}
+  .meta{color:var(--muted);font-size:.85rem;margin:.45rem 0 .7rem}
+  .bar{height:10px;background:#e8ebf8;border-radius:99px;overflow:hidden}
+  .bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#4338ca,#0d9488);transition:width .7s ease}
+  .badges{margin-top:.7rem;display:flex;flex-wrap:wrap;gap:.35rem}
+  .badge{font-size:.74rem;font-weight:700;border-radius:999px;padding:.16rem .55rem;background:#fef3c7;color:#92400e}
+  .badge.must{background:#fee2e2;color:#991b1b}
+  .badge.quarter{background:#ccfbf1;color:#115e59}
+  .badge.contested{background:#ede9fe;color:#5b21b6}
+  .capacity{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:1.1rem}
+  .cap-row{display:grid;grid-template-columns:84px 1fr 110px;gap:.8rem;align-items:center;margin:.7rem 0}
+  .cap-row .bar{height:16px}
+  .cap-row .bar i{background:linear-gradient(90deg,#f59e0b,#ef4444)}
+  .cap-row:nth-child(2) .bar i{background:linear-gradient(90deg,#4338ca,#0d9488)}
+  .cap-row:nth-child(3) .bar i{background:linear-gradient(90deg,#0d9488,#84cc16)}
+  .note{color:var(--muted);line-height:1.6}
+  footer{max-width:1020px;margin:0 auto;padding:0 1.25rem 2.5rem;color:var(--muted)}
+  @media (prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style>
+</head>
+<body>
+<header class="hero"><div class="wrap">
+  <h1>roadmaprank</h1>
+  <p>One rank from four frameworks. RICE, WSJF, Kano, and MoSCoW score every item together, quarter capacity decides what fits, and scenario weights show how the order moves when priorities change.</p>
+</div></header>
+
+<section class="stats" aria-label="Roadmap summary">
+  <div class="stat"><b>12</b><span>items ranked</span></div>
+  <div class="stat"><b>4 of 4</b><span>must items scheduled</span></div>
+  <div class="stat"><b>58</b><span>points planned of 68</span></div>
+  <div class="stat"><b>5</b><span>contested items flagged</span></div>
+</section>
+
+<main>
+  <h2>Ranked roadmap</h2>
+  <p class="note" id="scenario-note">Balanced weights: RICE 0.35, WSJF 0.30, Kano 0.15, MoSCoW 0.20. Switch the scenario to re-rank the same items.</p>
+  <div class="scenarios" role="group" aria-label="Weight scenario">
+    <button type="button" data-scenario="balanced" aria-pressed="true">Balanced</button>
+    <button type="button" data-scenario="growth" aria-pressed="false">Growth</button>
+    <button type="button" data-scenario="efficiency" aria-pressed="false">Efficiency</button>
+    <button type="button" data-scenario="delight" aria-pressed="false">Delight</button>
+    <button type="button" data-scenario="committed" aria-pressed="false">Committed</button>
+  </div>
+  <div class="grid" id="cards" aria-live="polite"></div>
+
+  <h2>Quarter capacity</h2>
+  <div class="capacity">
+    <div class="cap-row"><strong>2027-Q1</strong><div class="bar"><i style="width:96%"></i></div><span>23 of 24 points</span></div>
+    <div class="cap-row"><strong>2027-Q2</strong><div class="bar"><i style="width:88%"></i></div><span>21 of 24 points</span></div>
+    <div class="cap-row"><strong>2027-Q3</strong><div class="bar"><i style="width:70%"></i></div><span>14 of 20 points</span></div>
+    <p class="note">Q1 runs at 96 percent with no slack. Mobile offline mode at 13 points fits nowhere and stays unscheduled, and the legacy report builder is a MoSCoW wont for this horizon. Dependencies hold: single sign-on, audit log, and data export sequence inside Q1 in that order.</p>
+  </div>
+
+  <h2>How it works</h2>
+  <p class="note">RICE and WSJF normalize on a log scale so one huge reach number cannot flatten the list. Items where the two frameworks disagree by a third of the list are flagged contested instead of averaged away. Capacity fills in rank order among dependency-ready items, and sensitivity analysis moves one estimate at a time to show which ranks survive estimation error. Every rank in this sample is stable under single estimate changes.</p>
+</main>
+
+<footer>Sample data matches the verified demo run. Source and documentation: <a href="https://github.com/mekala27-45/roadmaprank">github.com/mekala27-45/roadmaprank</a></footer>
+
+<script>
+const ITEMS = [
+  {id:"dunning",title:"Billing dunning flows",theme:"revenue",score:91.1,rice:648,wsjf:6.8,kano:"performance",moscow:"must",effort:5,quarter:"2027-Q1"},
+  {id:"data-export",title:"Workspace data export",theme:"enterprise",score:85.9,rice:405,wsjf:4.2,kano:"must-be",moscow:"must",effort:4,quarter:"2027-Q1"},
+  {id:"audit-log",title:"Audit log export",theme:"enterprise",score:83.1,rice:127.5,wsjf:5.2,kano:"must-be",moscow:"must",effort:6,quarter:"2027-Q1",contested:true},
+  {id:"sso",title:"SAML single sign-on",theme:"enterprise",score:80.4,rice:180,wsjf:3.63,kano:"must-be",moscow:"must",effort:8,quarter:"2027-Q1",contested:true},
+  {id:"search",title:"Search relevance upgrade",theme:"core",score:78.8,rice:1350,wsjf:3,kano:"performance",moscow:"should",effort:8,quarter:"2027-Q2",contested:true},
+  {id:"rate-limits",title:"API rate limit controls",theme:"platform",score:76.6,rice:533.3,wsjf:6,kano:"performance",moscow:"could",effort:3,quarter:"2027-Q2"},
+  {id:"dark-mode",title:"Dark mode",theme:"delight",score:70.3,rice:1662.5,wsjf:2.5,kano:"attractive",moscow:"could",effort:2,quarter:"2027-Q2",contested:true},
+  {id:"summaries",title:"Smart thread summaries",theme:"core",score:69.1,rice:450,wsjf:2.25,kano:"attractive",moscow:"should",effort:8,quarter:"2027-Q2",note:"low confidence 45 percent"},
+  {id:"onboarding",title:"Onboarding revamp",theme:"growth",score:68,rice:700,wsjf:1.62,kano:"attractive",moscow:"should",effort:10,quarter:"2027-Q3",contested:true},
+  {id:"perf-dashboard",title:"Performance dashboard",theme:"platform",score:63.8,rice:281.3,wsjf:2.6,kano:"performance",moscow:"could",effort:4,quarter:"2027-Q3"},
+  {id:"offline",title:"Mobile offline mode",theme:"mobile",score:62,rice:323.1,wsjf:1.23,kano:"attractive",moscow:"should",effort:13,quarter:null,note:"unscheduled, no quarter has room"},
+  {id:"legacy-reports",title:"Legacy report builder",theme:"core",score:23.8,rice:22.5,wsjf:0.5,kano:"indifferent",moscow:"wont",effort:6,quarter:null,note:"excluded this horizon"}
+];
+const ORDERS = {
+  balanced:["dunning","data-export","audit-log","sso","search","rate-limits","dark-mode","summaries","onboarding","perf-dashboard","offline","legacy-reports"],
+  growth:["dunning","search","data-export","dark-mode","rate-limits","sso","audit-log","onboarding","summaries","offline","perf-dashboard","legacy-reports"],
+  efficiency:["dunning","audit-log","data-export","rate-limits","sso","search","dark-mode","summaries","perf-dashboard","onboarding","offline","legacy-reports"],
+  delight:["data-export","audit-log","sso","dunning","search","rate-limits","dark-mode","summaries","onboarding","perf-dashboard","offline","legacy-reports"],
+  committed:["dunning","data-export","audit-log","sso","search","summaries","onboarding","offline","rate-limits","dark-mode","perf-dashboard","legacy-reports"]
+};
+const NOTES = {
+  balanced:"Balanced weights: RICE 0.35, WSJF 0.30, Kano 0.15, MoSCoW 0.20. Switch the scenario to re-rank the same items.",
+  growth:"Growth weights let reach lead. Search jumps to rank 2 and dark mode climbs on cheap reach.",
+  efficiency:"Efficiency weights let cost of delay lead. Audit log and rate limits climb, onboarding sinks.",
+  delight:"Delight weights let Kano lead. The three must-be enterprise items take the top of the list.",
+  committed:"Committed weights let MoSCoW lead. Should items rise above could items regardless of reach."
+};
+const byId = Object.fromEntries(ITEMS.map((it) => [it.id, it]));
+const cards = document.getElementById("cards");
+function render(name) {
+  cards.innerHTML = ORDERS[name].map((id, i) => {
+    const it = byId[id];
+    const badges = [
+      it.moscow === "must" ? '<span class="badge must">must</span>' : "",
+      it.quarter ? `<span class="badge quarter">${it.quarter}</span>` : "",
+      it.contested ? '<span class="badge contested">contested</span>' : "",
+      it.note ? `<span class="badge">${it.note}</span>` : ""
+    ].join("");
+    return `<article class="card${it.quarter ? "" : " out"}">
+      <span class="rank">#${i + 1}</span><h3>${it.title}</h3>
+      <p class="meta">${it.theme} · effort ${it.effort} · Kano ${it.kano} · MoSCoW ${it.moscow}</p>
+      <div class="bar" role="img" aria-label="Composite score ${it.score} of 100"><i style="width:${it.score}%"></i></div>
+      <p class="meta">Score ${it.score} · RICE ${it.rice} · WSJF ${it.wsjf}</p>
+      <div class="badges">${badges}</div>
+    </article>`;
+  }).join("");
+  document.getElementById("scenario-note").textContent = NOTES[name];
+}
+document.querySelectorAll(".scenarios button").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".scenarios button").forEach((b) => b.setAttribute("aria-pressed", "false"));
+    btn.setAttribute("aria-pressed", "true");
+    render(btn.dataset.scenario);
+  });
+});
+render("balanced");
+</script>
+</body>
+</html>
